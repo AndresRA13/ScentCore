@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { formatCOP, formatDateOnly } from '../../utils/formatters';
 import MacerationModal from '../modals/MacerationModal';
+import FilterSelect from '../common/FilterSelect';
 
 export default function MacerationView() {
   const { macerationBatches, nowMs, deleteMacerationBatch, setSelectedPosFormulaId } = useData();
@@ -70,36 +71,37 @@ export default function MacerationView() {
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex gap-2 flex-wrap">
-        {[
-          { id: 'all', label: `Todos (${enrichedBatches.length})` },
-          {
-            id: 'aging',
-            label: `En Reposo (${enrichedBatches.filter((b) => b.stateKey === 'aging').length})`,
-          },
-          {
-            id: 'ready',
-            label: `Listos para Venta (${
-              enrichedBatches.filter((b) => b.stateKey === 'ready').length
-            })`,
-          },
-          {
-            id: 'finished',
-            label: `Agotados (${
-              enrichedBatches.filter((b) => b.stateKey === 'finished').length
-            })`,
-          },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setStatusFilter(tab.id)}
-            className={`sc-tab-btn ${statusFilter === tab.id ? 'active' : ''}`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Status Classifier */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <FilterSelect
+          value={statusFilter}
+          onChange={setStatusFilter}
+          ariaLabel="Filtrar lotes por estado"
+          icon="fa-filter"
+          className="w-full sm:w-[260px]"
+          options={[
+            { value: 'all', label: `Todos los Lotes (${enrichedBatches.length})` },
+            {
+              value: 'aging',
+              label: `En Reposo (${enrichedBatches.filter((b) => b.stateKey === 'aging').length})`,
+            },
+            {
+              value: 'ready',
+              label: `Listos para Venta (${
+                enrichedBatches.filter((b) => b.stateKey === 'ready').length
+              })`,
+            },
+            {
+              value: 'finished',
+              label: `Agotados (${
+                enrichedBatches.filter((b) => b.stateKey === 'finished').length
+              })`,
+            },
+          ]}
+        />
+        <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+          Mostrando {filteredBatches.length} lote(s)
+        </span>
       </div>
 
       {filteredBatches.length === 0 ? (

@@ -13,6 +13,7 @@ import { downloadCSV } from '../../utils/csvExport';
 import MaterialModal from '../modals/MaterialModal';
 import RestockModal from '../modals/RestockModal';
 import StockMovementModal from '../modals/StockMovementModal';
+import FilterSelect from '../common/FilterSelect';
 
 const TYPE_ICONS = {
   esencia: '✨',
@@ -210,67 +211,62 @@ export default function RawMaterialsView() {
         </div>
       </div>
 
-      {viewTab === 'inventory' && (
-        <div className="flex gap-2 flex-wrap" role="group" aria-label="Filtrar por categoría">
-          {CATEGORY_TABS.map((tab) => {
-            const count = countsByCategory[tab.id] || 0;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={categoryFilter === tab.id}
-                onClick={() => setCategoryFilter(tab.id)}
-                className={`sc-tab-btn ${categoryFilter === tab.id ? 'active' : ''}`}
-              >
-                <i className={`fa-solid ${tab.icon}`} aria-hidden="true" />
-                <span>{tab.label}</span>
-                <span className="opacity-70 text-[11px]">({count})</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Search Box */}
-      <div
-        className="flex items-center rounded-xl px-3.5 border focus-within:border-[#0066ff] focus-within:ring-2 focus-within:ring-[#0066ff]/15"
-        style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-glass)' }}
-      >
-        <i
-          className="fa-solid fa-search text-sm"
-          style={{ color: 'var(--text-muted)' }}
-          aria-hidden="true"
-        />
-        <input
-          type="text"
-          value={effectiveSearch}
-          onChange={(e) => {
-            setLocalSearch(e.target.value);
-            if (globalSearch) setGlobalSearch('');
-          }}
-          aria-label="Buscar en inventario o movimientos"
-          placeholder={
-            viewTab === 'kardex'
-              ? 'Buscar por insumo, tipo o motivo...'
-              : 'Buscar compuesto, lote o proveedor...'
-          }
-          className="w-full py-2.5 px-2.5 bg-transparent border-none outline-none text-sm"
-          style={{ color: 'var(--text-main)' }}
-        />
-        {effectiveSearch && (
-          <button
-            type="button"
-            onClick={() => {
-              setLocalSearch('');
-              setGlobalSearch('');
-            }}
-            aria-label="Limpiar búsqueda"
-            className="p-2 cursor-pointer"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            <i className="fa-solid fa-xmark" />
-          </button>
+      {/* Search & Category Classifier */}
+      <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        {viewTab === 'inventory' && (
+          <FilterSelect
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            ariaLabel="Filtrar por categoría"
+            icon="fa-layer-group"
+            className="sm:w-[240px]"
+            options={CATEGORY_TABS.map((tab) => ({
+              value: tab.id,
+              label: `${tab.label} (${countsByCategory[tab.id] || 0})`,
+            }))}
+          />
         )}
+
+        <div
+          className="flex-1 flex items-center rounded-xl px-3.5 border focus-within:border-[var(--accent-brand)] focus-within:ring-2 focus-within:ring-[var(--accent-brand-ring)]"
+          style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-glass)' }}
+        >
+          <i
+            className="fa-solid fa-search text-sm"
+            style={{ color: 'var(--text-muted)' }}
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={effectiveSearch}
+            onChange={(e) => {
+              setLocalSearch(e.target.value);
+              if (globalSearch) setGlobalSearch('');
+            }}
+            aria-label="Buscar en inventario o movimientos"
+            placeholder={
+              viewTab === 'kardex'
+                ? 'Buscar por insumo, tipo o motivo...'
+                : 'Buscar compuesto, lote o proveedor...'
+            }
+            className="w-full py-2.5 px-2.5 bg-transparent border-none outline-none text-sm"
+            style={{ color: 'var(--text-main)' }}
+          />
+          {effectiveSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setLocalSearch('');
+                setGlobalSearch('');
+              }}
+              aria-label="Limpiar búsqueda"
+              className="p-2 cursor-pointer"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+          )}
+        </div>
       </div>
 
       {viewTab === 'inventory' ? (

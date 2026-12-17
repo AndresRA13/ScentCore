@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatCOP, formatShortDate } from '../../utils/formatters';
 import { downloadCSV } from '../../utils/csvExport';
 import BrandSettingsPanel from './BrandSettingsPanel';
+import FilterSelect from '../common/FilterSelect';
 
 export default function AdminView() {
   const { usersList, updateUserRole, rawMaterials, salesHistory, clients, expenses } = useData();
@@ -232,24 +233,20 @@ export default function AdminView() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-            {/* Role Filter Tabs */}
-            <div className="flex gap-1.5 flex-wrap">
-              {[
-                { id: 'all', label: `Todos (${usersList.length})` },
-                { id: 'admin', label: `Admins (${adminCount})` },
-                { id: 'vendedor', label: `Vendedores (${vendorCount})` },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setRoleFilter(tab.id)}
-                  className={`sc-tab-btn ${roleFilter === tab.id ? 'active' : ''}`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            {/* Role Filter Select */}
+            <FilterSelect
+              value={roleFilter}
+              onChange={setRoleFilter}
+              ariaLabel="Filtrar usuarios por rol"
+              icon="fa-user-tag"
+              className="sm:w-[205px]"
+              options={[
+                { value: 'all', label: `Todos (${usersList.length})` },
+                { value: 'admin', label: `Admins (${adminCount})` },
+                { value: 'vendedor', label: `Vendedores (${vendorCount})` },
+              ]}
+            />
 
             {/* Search Input */}
             <div

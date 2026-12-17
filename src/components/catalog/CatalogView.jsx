@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { getFormulaEssences } from '../../utils/formatters';
 import FormulaModal from '../modals/FormulaModal';
+import FilterSelect from '../common/FilterSelect';
 
 const GENDER_TABS = [
   { id: 'all', label: 'Todas las Fragancias', icon: 'fa-layer-group' },
@@ -140,67 +141,68 @@ export default function CatalogView() {
       </div>
 
       {/* Toolbar & Filters */}
-      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
-        <div className="flex gap-2 flex-wrap" role="group" aria-label="Filtrar por género">
-          {GENDER_TABS.map((tab) => (
+      <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <FilterSelect
+          value={genderFilter}
+          onChange={setGenderFilter}
+          ariaLabel="Filtrar por género"
+          icon="fa-venus-mars"
+          className="sm:w-[190px]"
+          options={GENDER_TABS.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+          }))}
+        />
+
+        {availableFamilies.length > 0 && (
+          <FilterSelect
+            value={familyFilter}
+            onChange={setFamilyFilter}
+            ariaLabel="Filtrar por familia olfativa"
+            icon="fa-seedling"
+            className="sm:w-[210px]"
+            options={[
+              { value: 'all', label: 'Todas las Familias' },
+              ...availableFamilies.map((fam) => ({ value: fam, label: fam })),
+            ]}
+          />
+        )}
+
+        <div
+          className="flex-1 flex items-center rounded-xl px-3.5 border focus-within:border-[var(--accent-brand)] focus-within:ring-2 focus-within:ring-[var(--accent-brand-ring)]"
+          style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-glass)' }}
+        >
+          <i
+            className="fa-solid fa-search text-sm"
+            style={{ color: 'var(--text-muted)' }}
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={effectiveSearch}
+            onChange={(e) => {
+              setLocalSearch(e.target.value);
+              if (globalSearch) setGlobalSearch('');
+            }}
+            aria-label="Buscar fragancia por nombre, SKU o nota"
+            placeholder="Buscar nombre, SKU o nota..."
+            className="w-full py-2.5 px-2.5 bg-transparent border-none outline-none text-sm"
+            style={{ color: 'var(--text-main)' }}
+          />
+          {effectiveSearch && (
             <button
-              key={tab.id}
               type="button"
-              aria-pressed={genderFilter === tab.id}
-              onClick={() => setGenderFilter(tab.id)}
-              className={`sc-tab-btn ${genderFilter === tab.id ? 'active' : ''}`}
-            >
-              <i className={`fa-solid ${tab.icon}`} aria-hidden="true" /> {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
-          {availableFamilies.length > 0 && (
-            <div className="relative sm:w-48">
-              <select
-                value={familyFilter}
-                onChange={(e) => setFamilyFilter(e.target.value)}
-                aria-label="Filtrar por familia olfativa"
-                className="sc-select appearance-none text-sm bg-[var(--bg-panel)]!"
-              >
-                <option value="all">Todas las Familias</option>
-                {availableFamilies.map((fam) => (
-                  <option key={fam} value={fam}>
-                    {fam}
-                  </option>
-                ))}
-              </select>
-              <i
-                aria-hidden="true"
-                className="fa-solid fa-chevron-down text-[11px] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                style={{ color: 'var(--text-muted)' }}
-              />
-            </div>
-          )}
-
-          <div
-            className="flex items-center rounded-xl px-3.5 border w-full lg:w-[290px] focus-within:border-[#0066ff] focus-within:ring-2 focus-within:ring-[#0066ff]/15"
-            style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-glass)' }}
-          >
-            <i
-              className="fa-solid fa-search text-sm"
-              style={{ color: 'var(--text-muted)' }}
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={effectiveSearch}
-              onChange={(e) => {
-                setLocalSearch(e.target.value);
-                if (globalSearch) setGlobalSearch('');
+              onClick={() => {
+                setLocalSearch('');
+                setGlobalSearch('');
               }}
-              aria-label="Buscar fragancia por nombre, SKU o nota"
-              placeholder="Buscar nombre, SKU o nota..."
-              className="w-full py-2.5 px-2.5 bg-transparent border-none outline-none text-sm"
-              style={{ color: 'var(--text-main)' }}
-            />
-          </div>
+              aria-label="Limpiar búsqueda"
+              className="p-2 cursor-pointer"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+          )}
         </div>
       </div>
 

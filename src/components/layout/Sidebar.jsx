@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useSettings } from '../../context/SettingsContext';
 import { ScentCoreLogo } from '../common/ScentCoreLogo';
-import ProfileModal from '../modals/ProfileModal';
+import ProfileDropdown from './ProfileDropdown';
 
 const NAV_GROUPS = [
   {
@@ -33,6 +33,7 @@ export default function Sidebar({ isOpen, onClose }) {
   const { setGlobalSearch, ticket, macerationBatches, nowMs } = useData();
   const { settings } = useSettings();
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
 
   const userEmail = user?.email || 'Sesión activa';
   const userInitials = (userEmail.includes('@') ? userEmail.split('@')[0] : userEmail)
@@ -169,41 +170,56 @@ export default function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        {/* User Profile Card (Click opens Profile & Session Modal) */}
+        {/* User Profile Card (Click opens anchored dropdown upwards) */}
         <div className="mt-auto px-4 pt-4 border-t border-white/10">
-          <button
-            type="button"
-            onClick={() => setProfileOpen(true)}
-            aria-label="Abrir perfil y opciones de sesión"
-            className="w-full flex items-center gap-3 bg-white/6 hover:bg-white/12 active:scale-[0.99] p-3 rounded-2xl border border-white/10 hover:border-white/20 text-left cursor-pointer transition-all group"
-          >
-            <div className="relative shrink-0">
-              <div
-                className="w-10 h-10 rounded-xl text-white font-extrabold text-xs flex items-center justify-center border border-white/20 shadow-sm"
-                style={{ backgroundColor: 'var(--accent-brand)' }}
-              >
-                {userInitials}
-              </div>
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22c55e] border-2 border-black"
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-bold text-white truncate m-0 leading-tight">
-                {isAdmin ? 'Administrador General' : 'Vendedor'}
-              </p>
-              <p className="text-[11px] text-zinc-400 truncate m-0 mt-0.5">{userEmail}</p>
-            </div>
-            <i
-              className="fa-solid fa-ellipsis-vertical text-xs text-zinc-400 group-hover:text-white transition-colors pr-1"
-              aria-hidden="true"
+          <div className="relative" ref={profileRef}>
+            <ProfileDropdown
+              open={profileOpen}
+              onClose={() => setProfileOpen(false)}
+              anchorRef={profileRef}
+              placement="top-full"
             />
-          </button>
+
+            <button
+              type="button"
+              onClick={() => setProfileOpen((v) => !v)}
+              aria-label="Abrir perfil y opciones de sesión"
+              aria-expanded={profileOpen}
+              aria-haspopup="menu"
+              className={`w-full flex items-center gap-3 p-3 rounded-2xl border text-left cursor-pointer transition-all group ${
+                profileOpen
+                  ? 'bg-white/14 border-white/25'
+                  : 'bg-white/6 hover:bg-white/12 border-white/10 hover:border-white/20'
+              }`}
+            >
+              <div className="relative shrink-0">
+                <div
+                  className="w-10 h-10 rounded-xl text-white font-extrabold text-xs flex items-center justify-center border border-white/20 shadow-sm"
+                  style={{ backgroundColor: 'var(--accent-brand)' }}
+                >
+                  {userInitials}
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22c55e] border-2 border-black"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-bold text-white truncate m-0 leading-tight">
+                  {isAdmin ? 'Administrador General' : 'Vendedor'}
+                </p>
+                <p className="text-[11px] text-zinc-400 truncate m-0 mt-0.5">{userEmail}</p>
+              </div>
+              <i
+                className={`fa-solid fa-chevron-up text-[11px] text-zinc-400 group-hover:text-white transition-transform pr-1 ${
+                  profileOpen ? 'rotate-180 text-white' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </div>
       </aside>
-
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
 }

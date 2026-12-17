@@ -6,6 +6,7 @@ import { useConfirm } from '../../context/ConfirmContext';
 import { formatCOP, formatShortDate } from '../../utils/formatters';
 import { downloadCSV } from '../../utils/csvExport';
 import AccessibleModal from '../common/AccessibleModal';
+import FilterSelect from '../common/FilterSelect';
 
 const PAYMENT_FILTERS = ['all', 'Efectivo', 'Nequi / Daviplata', 'Transferencia', 'Tarjeta'];
 
@@ -119,22 +120,21 @@ export default function HistoryView() {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
-        <div className="flex gap-2 flex-wrap">
-          {PAYMENT_FILTERS.map((pm) => (
-            <button
-              key={pm}
-              type="button"
-              onClick={() => setPaymentFilter(pm)}
-              className={`sc-tab-btn ${paymentFilter === pm ? 'active' : ''}`}
-            >
-              {pm === 'all' ? 'Todos los Pagos' : pm}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <FilterSelect
+          value={paymentFilter}
+          onChange={setPaymentFilter}
+          ariaLabel="Filtrar por método de pago"
+          icon="fa-credit-card"
+          className="sm:w-[230px]"
+          options={PAYMENT_FILTERS.map((pm) => ({
+            value: pm,
+            label: pm === 'all' ? 'Todos los Pagos' : pm,
+          }))}
+        />
 
         <div
-          className="flex items-center rounded-xl px-3.5 border w-full lg:max-w-[310px] focus-within:border-[#0066ff] focus-within:ring-2 focus-within:ring-[#0066ff]/15"
+          className="flex-1 flex items-center rounded-xl px-3.5 border focus-within:border-[var(--accent-brand)] focus-within:ring-2 focus-within:ring-[var(--accent-brand-ring)]"
           style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-glass)' }}
         >
           <i

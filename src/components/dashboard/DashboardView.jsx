@@ -7,6 +7,7 @@ import {
   formatTimeOnly,
   isMaterialCriticalStock,
 } from '../../utils/formatters';
+import FilterSelect from '../common/FilterSelect';
 
 const MONTH_NAMES = [
   'Enero',
@@ -799,24 +800,19 @@ export default function DashboardView() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros rápidos de fecha">
-            {[
-              { id: 'today', label: 'Hoy', icon: 'fa-clock' },
-              { id: '15days', label: '15 Días', icon: 'fa-calendar-week' },
-              { id: 'month', label: 'Mes Actual', icon: 'fa-calendar' },
-              { id: 'year', label: 'Todo el Año', icon: 'fa-trophy' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={activePreset === p.id}
-                onClick={() => handlePresetClick(p.id)}
-                className={`sc-tab-btn ${activePreset === p.id ? 'active' : ''}`}
-              >
-                <i className={`fa-solid ${p.icon}`} aria-hidden="true" /> {p.label}
-              </button>
-            ))}
-          </div>
+          <FilterSelect
+            value={activePreset}
+            onChange={handlePresetClick}
+            ariaLabel="Seleccionar periodo rápido"
+            icon="fa-calendar-days"
+            className="w-full sm:w-[220px]"
+            options={[
+              { value: 'today', label: 'Hoy' },
+              { value: '15days', label: 'Últimos 15 Días' },
+              { value: 'month', label: 'Mes Actual' },
+              { value: 'year', label: 'Todo el Año' },
+            ]}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">

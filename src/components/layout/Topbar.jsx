@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { isMaterialCriticalStock } from '../../utils/formatters';
-import ProfileModal from '../modals/ProfileModal';
+import ProfileDropdown from './ProfileDropdown';
 
 const TITLE_MAP = {
   '/dashboard': 'Dashboard',
@@ -21,13 +21,13 @@ const TITLE_MAP = {
 export default function Topbar({ onOpenMobileMenu, isMobileMenuOpen }) {
   const { pathname } = useLocation();
   const { isDark, toggleTheme } = useTheme();
-  const { lowStockItems, macerationBatches, nowMs, globalSearch, setGlobalSearch } = useData();
+  const { lowStockItems, macerationBatches, nowMs } = useData();
   const { user } = useAuth();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const notifRef = useRef(null);
+  const profileRef = useRef(null);
 
   const userInitial = (user?.email || 'U').trim().charAt(0).toUpperCase();
 
@@ -89,55 +89,8 @@ export default function Topbar({ onOpenMobileMenu, isMobileMenuOpen }) {
           </h2>
         </div>
 
-        {/* Right: Search, Theme, Notifications, User Profile Button */}
+        {/* Right: Theme, Notifications, User Profile Button */}
         <div className="flex items-center gap-2 sm:gap-3 ml-auto">
-          <div
-            className="hidden md:flex items-center border rounded-full px-4 py-2 w-[260px] lg:w-[320px] focus-within:lg:w-[360px] transition-all"
-            style={{
-              backgroundColor: 'var(--input-bg)',
-              borderColor: 'var(--border-control)',
-            }}
-          >
-            <i
-              className="fa-solid fa-search mr-2.5 text-[13px]"
-              style={{ color: 'var(--text-muted)' }}
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              aria-label="Buscar en la aplicación"
-              placeholder="Buscar esencias, fórmulas, ventas..."
-              className="bg-transparent border-none outline-none w-full text-[13px] placeholder:opacity-75"
-              style={{ color: 'var(--text-main)' }}
-            />
-            {globalSearch && (
-              <button
-                type="button"
-                onClick={() => setGlobalSearch('')}
-                className="ml-1 p-1 cursor-pointer hover:opacity-80"
-                style={{ color: 'var(--text-muted)' }}
-                aria-label="Limpiar búsqueda"
-              >
-                <i className="fa-solid fa-xmark text-xs" />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setMobileSearchOpen((v) => !v)}
-            aria-label="Mostrar u ocultar buscador"
-            aria-expanded={mobileSearchOpen}
-            className="sc-icon-btn md:hidden!"
-          >
-            <i
-              className={`fa-solid ${mobileSearchOpen ? 'fa-xmark' : 'fa-search'}`}
-              aria-hidden="true"
-            />
-          </button>
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -153,6 +106,7 @@ export default function Topbar({ onOpenMobileMenu, isMobileMenuOpen }) {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                setProfileOpen(false);
                 setNotifOpen((prev) => !prev);
               }}
               aria-label={`Notificaciones de alertas del laboratorio (${totalAlerts})`}
@@ -265,68 +219,35 @@ export default function Topbar({ onOpenMobileMenu, isMobileMenuOpen }) {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setNotifOpen(false);
-              setProfileOpen(true);
-            }}
-            aria-label="Abrir perfil y opciones de sesión"
-            title="Perfil y cierre de sesión"
-            className="w-[40px] h-[40px] rounded-full text-white inline-flex items-center justify-center text-sm font-extrabold cursor-pointer transition-transform hover:scale-105 shrink-0 border-2 border-white/20"
-            style={{
-              backgroundColor: 'var(--accent-brand)',
-              boxShadow: '0 2px 10px var(--accent-brand-ring)',
-            }}
-          >
-            {user?.email ? userInitial : <i className="fa-solid fa-user" aria-hidden="true" />}
-          </button>
-        </div>
-      </div>
+          <div className="relative" ref={profileRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen(false);
+                setProfileOpen((v) => !v);
+              }}
+              aria-label="Abrir perfil y opciones de sesión"
+              aria-expanded={profileOpen}
+              aria-haspopup="menu"
+              title="Perfil y cierre de sesión"
+              className="w-[40px] h-[40px] rounded-full text-white inline-flex items-center justify-center text-sm font-extrabold cursor-pointer transition-transform hover:scale-105 shrink-0 border-2 border-white/20"
+              style={{
+                backgroundColor: 'var(--accent-brand)',
+                boxShadow: '0 2px 10px var(--accent-brand-ring)',
+              }}
+            >
+              {user?.email ? userInitial : <i className="fa-solid fa-user" aria-hidden="true" />}
+            </button>
 
-      {mobileSearchOpen && (
-        <div
-          className="md:hidden px-4 pb-3 pt-1 border-t"
-          style={{ borderColor: 'var(--border-glass)' }}
-        >
-          <div
-            className="flex items-center rounded-full px-4 py-2 border"
-            style={{
-              backgroundColor: 'var(--input-bg)',
-              borderColor: 'var(--border-control)',
-            }}
-          >
-            <i
-              className="fa-solid fa-search mr-2.5 text-xs"
-              style={{ color: 'var(--text-muted)' }}
-              aria-hidden="true"
+            <ProfileDropdown
+              open={profileOpen}
+              onClose={() => setProfileOpen(false)}
+              anchorRef={profileRef}
+              placement="bottom-right"
             />
-            <input
-              type="text"
-              value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              aria-label="Buscar esencias, fórmulas, clientes o ventas"
-              placeholder="Buscar esencias, fórmulas, clientes..."
-              autoFocus
-              className="bg-transparent border-none outline-none w-full text-sm placeholder:opacity-75"
-              style={{ color: 'var(--text-main)' }}
-            />
-            {globalSearch && (
-              <button
-                type="button"
-                onClick={() => setGlobalSearch('')}
-                aria-label="Limpiar búsqueda"
-                className="ml-2 p-1 cursor-pointer"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <i className="fa-solid fa-xmark text-xs" />
-              </button>
-            )}
           </div>
         </div>
-      )}
-
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      </div>
     </header>
   );
 }
