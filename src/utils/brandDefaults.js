@@ -112,3 +112,29 @@ export function sanitizeTicketPrefix(prefix = 'SC') {
   return clean || 'SC';
 }
 
+export const PUBLIC_BRAND_FIELDS = [
+  'brandName',
+  'brandTagline',
+  'logoType',
+  'logoIcon',
+  'logoDataUrl',
+  'accentColor',
+  'showTaglineInSidebar',
+];
+
+export function extractPublicBranding(settings = DEFAULT_BRAND_SETTINGS) {
+  const src = settings || DEFAULT_BRAND_SETTINGS;
+  return {
+    brandName: (src.brandName || DEFAULT_BRAND_SETTINGS.brandName).trim() || DEFAULT_BRAND_SETTINGS.brandName,
+    brandTagline: String(src.brandTagline ?? DEFAULT_BRAND_SETTINGS.brandTagline).trim(),
+    logoType: src.logoType || DEFAULT_BRAND_SETTINGS.logoType,
+    logoIcon: src.logoIcon || DEFAULT_BRAND_SETTINGS.logoIcon,
+    logoDataUrl: String(src.logoDataUrl || ''),
+    accentColor: /^#[0-9a-fA-F]{6}$/.test(src.accentColor)
+      ? src.accentColor
+      : DEFAULT_BRAND_SETTINGS.accentColor,
+    showTaglineInSidebar: src.showTaglineInSidebar !== false,
+  };
+}
+
+

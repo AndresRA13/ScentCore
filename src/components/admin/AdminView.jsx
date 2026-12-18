@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatCOP, formatShortDate } from '../../utils/formatters';
 import { downloadCSV } from '../../utils/csvExport';
 import BrandSettingsPanel from './BrandSettingsPanel';
+import BackupPanel from './BackupPanel';
 import FilterSelect from '../common/FilterSelect';
 
 export default function AdminView() {
@@ -16,7 +17,7 @@ export default function AdminView() {
   const { confirm, showAlert } = useConfirm();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState('team'); // 'team' | 'branding'
+  const [activeTab, setActiveTab] = useState('team'); // 'team' | 'branding' | 'backup'
   const [updatingId, setUpdatingId] = useState(null);
   const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'admin' | 'vendedor'
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,10 +144,19 @@ export default function AdminView() {
         >
           <i className="fa-solid fa-palette" aria-hidden="true" /> Personalización & Marca
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('backup')}
+          className={`sc-tab-btn ${activeTab === 'backup' ? 'active' : ''}`}
+        >
+          <i className="fa-solid fa-database" aria-hidden="true" /> Respaldo & Datos
+        </button>
       </div>
 
       {activeTab === 'branding' ? (
         <BrandSettingsPanel />
+      ) : activeTab === 'backup' ? (
+        <BackupPanel />
       ) : (
         <>
 

@@ -56,7 +56,13 @@ function compressLogoFile(file) {
   });
 }
 
-function BrandSettingsForm({ initialSettings, settingsSyncError, updateSettings, resetSettings }) {
+function BrandSettingsForm({
+  initialSettings,
+  settingsSyncError,
+  publicSyncError,
+  updateSettings,
+  resetSettings,
+}) {
   const { confirm, showAlert } = useConfirm();
   const { showToast } = useToast();
   const fileInputRef = useRef(null);
@@ -121,8 +127,14 @@ function BrandSettingsForm({ initialSettings, settingsSyncError, updateSettings,
         whatsappCountryCode: String(draft.whatsappCountryCode || '57').replace(/\D/g, '') || '57',
       };
       const res = await updateSettings(payload);
-      if (res.cloudSynced) {
-        showToast('Personalización guardada y sincronizada en la nube', 'success');
+      if (res.cloudSynced && res.publicSynced !== false) {
+        showToast('Personalización guardada y sincronizada en la nube (incluido Login)', 'success');
+      } else if (res.cloudSynced && res.publicSynced === false) {
+        await showAlert({
+          icon: 'warning',
+          title: 'Marca guardada (falta regla pública de Login)',
+          text: 'Se guardó "settings/branding", pero Firestore rechazó "settings/publicBranding". Publica la regla allow read: if true para settings/publicBranding para mostrar tu logo y nombre antes de iniciar sesión.',
+        });
       } else {
         await showAlert({
           icon: 'warning',
@@ -201,6 +213,20 @@ function BrandSettingsForm({ initialSettings, settingsSyncError, updateSettings,
             Los cambios se están aplicando en este navegador. Para compartirlos con todos los
             dispositivos y vendedores, agrega la regla de lectura/escritura para la colección{' '}
             <code>settings</code> en Firebase Console.
+          </span>
+        </div>
+      )}
+
+      {!settingsSyncError && publicSyncError && (
+        <div className="sc-card p-4 border-amber-500/40 bg-amber-500/10 text-xs sm:text-sm">
+          <b className="text-amber-600 block">
+            <i className="fa-solid fa-circle-info mr-1.5" aria-hidden="true" />
+            Regla pública de Login pendiente (&ldquo;settings/publicBranding&rdquo;)
+          </b>
+          <span style={{ color: 'var(--text-muted)' }}>
+            Para que la pantalla de inicio de sesión muestre tu logo, nombre y color antes de
+            autenticarse en cualquier dispositivo, publica <code>allow read: if true;</code> para{' '}
+            <code>settings/publicBranding</code> en Firebase Console.
           </span>
         </div>
       )}
@@ -793,7 +819,8 @@ function BrandSettingsForm({ initialSettings, settingsSyncError, updateSettings,
 }
 
 export default function BrandSettingsPanel() {
-  const { settings, settingsSyncError, updateSettings, resetSettings } = useSettings();
+  const { settings, settingsSyncError, publicSyncError, updateSettings, resetSettings } =
+    useSettings();
   const formKey = settings.updatedAt || 'default';
 
   return (
@@ -801,6 +828,7 @@ export default function BrandSettingsPanel() {
       key={formKey}
       initialSettings={settings}
       settingsSyncError={settingsSyncError}
+      publicSyncError={publicSyncError}
       updateSettings={updateSettings}
       resetSettings={resetSettings}
     />

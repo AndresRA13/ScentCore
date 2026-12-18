@@ -4,6 +4,7 @@ import { db } from '../firebase/config';
 import { useAuth } from './AuthContext';
 import {
   DEFAULT_BRAND_SETTINGS,
+  extractPublicBranding,
   hexToRgb,
   darkenHex,
   sanitizeTicketPrefix,
@@ -43,6 +44,7 @@ export function SettingsProvider({ children }) {
   const { user } = useAuth();
   const [settings, setSettings] = useState(readCachedSettings);
   const [settingsSyncError, setSettingsSyncError] = useState(null);
+  const [publicSyncError, setPublicSyncError] = useState(null);
 
   // Sync CSS variables, document title, and currency formatter whenever settings change
   useEffect(() => {
@@ -79,7 +81,30 @@ export function SettingsProvider({ children }) {
     }
   }, [settings]);
 
-  // Real-time cloud sync when signed in
+  // Public visual branding (safe for Login screen without authentication)
+  useEffect(() => {
+    const publicRef = doc(db, 'settings', 'publicBranding');
+    const unsubPublic = onSnapshot(
+      publicRef,
+      (snap) => {
+        setPublicSyncError(null);
+        if (!snap.exists()) return;
+        const pub = extractPublicBranding(snap.data());
+        setSettings((prev) => {
+          const merged = { ...prev, ...pub };
+          writeCachedSettings(merged);
+          return merged;
+        });
+      },
+      (err) => {
+        setPublicSyncError(err.message || 'Sin permisos de lectura pública');
+      }
+    );
+
+    return () => unsubPublic();
+  }, []);
+
+  // Full private operational settings (authenticated users only)
   useEffect(() => {
     if (!user) return undefined;
 
@@ -135,9 +160,22 @@ export function SettingsProvider({ children }) {
       }
 
       try {
+        const publicPayload = {
+          ...extractPublicBranding(next),
+          updatedAt: next.updatedAt,
+        };
         await setDoc(doc(db, 'settings', 'branding'), next, { merge: true });
         setSettingsSyncError(null);
-        return { cloudSynced: true };
+
+        try {
+          await setDoc(doc(db, 'settings', 'publicBranding'), publicPayload, { merge: true });
+          setPublicSyncError(null);
+          return { cloudSynced: true, publicSynced: true };
+        } catch (pubErr) {
+          console.warn('Could not sync publicBranding:', pubErr.message);
+          setPublicSyncError(pubErr.message || 'Publica la regla para settings/publicBranding');
+          return { cloudSynced: true, publicSynced: false, publicError: pubErr };
+        }
       } catch (err) {
         console.warn('Could not save settings to Firestore:', err.message);
         setSettingsSyncError(err.message || 'Sin permisos en Firestore');
@@ -156,6 +194,7 @@ export function SettingsProvider({ children }) {
       value={{
         settings,
         settingsSyncError,
+        publicSyncError,
         updateSettings,
         resetSettings,
       }}

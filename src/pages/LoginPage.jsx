@@ -99,13 +99,13 @@ export default function LoginPage() {
         <div
           className="absolute -top-28 -right-28 w-[420px] h-[420px] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, rgba(0,102,255,0.28) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--accent-brand-ring) 0%, transparent 70%)',
           }}
         />
         <div
           className="absolute -bottom-36 -left-24 w-[380px] h-[380px] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, rgba(0,51,160,0.3) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--accent-brand-dim) 0%, transparent 70%)',
           }}
         />
 
@@ -115,8 +115,19 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 text-white max-w-[520px]">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#0066ff]/20 border border-[#0066ff]/45 rounded-full text-[11px] font-bold text-white uppercase tracking-wider mb-5">
-            <i className="fa-solid fa-flask text-blue-400" aria-hidden="true" /> {tagline}
+          <div
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 border rounded-full text-[11px] font-bold text-white uppercase tracking-wider mb-5"
+            style={{
+              backgroundColor: 'var(--accent-brand-dim)',
+              borderColor: 'var(--accent-brand)',
+            }}
+          >
+            <i
+              className="fa-solid fa-flask"
+              style={{ color: 'var(--accent-brand)' }}
+              aria-hidden="true"
+            />{' '}
+            {tagline}
           </div>
           <h1 className="text-5xl font-extrabold mb-4 leading-[1.08] text-white! tracking-tight">
             {brand}
@@ -163,7 +174,10 @@ export default function LoginPage() {
           <div className="animate-fadeIn w-full max-w-md mx-auto">
             <div className="mb-8 flex justify-between items-start gap-3">
               <div>
-                <div className="w-[46px] h-[46px] bg-[#0066ff] rounded-xl flex items-center justify-center mb-4 text-white">
+                <div
+                  className="w-[46px] h-[46px] rounded-xl flex items-center justify-center mb-4 text-white"
+                  style={{ backgroundColor: 'var(--accent-brand)' }}
+                >
                   <i className="fa-solid fa-droplet text-xl" aria-hidden="true" />
                 </div>
                 <h2 className="text-[28px] font-extrabold mb-1.5 text-[#0a0a0a]!">

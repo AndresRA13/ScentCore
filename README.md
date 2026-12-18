@@ -103,7 +103,7 @@ Construida con **React 19**, **Vite 8**, **Tailwind CSS v4**, **Chart.js** y sin
 ```text
 src/
 ├── components/
-│   ├── admin/           # AdminView y BrandSettingsPanel (marca blanca)
+│   ├── admin/           # AdminView, BrandSettingsPanel (marca blanca) y BackupPanel (respaldos JSON/Excel)
 │   ├── auth/            # ProtectedRoute (autenticación y roles)
 │   ├── cash/            # CashRegisterView (turnos, arqueos y gastos)
 │   ├── catalog/         # CatalogView (fórmulas y mezclas de autor)
@@ -129,7 +129,7 @@ src/
 │   └── LoginPage.jsx        # Acceso, registro y recuperación de clave
 ├── utils/
 │   ├── brandDefaults.js     # Defaults de marca, presets de moneda, colores e íconos
-│   ├── csvExport.js         # Exportación a CSV compatible con Excel
+│   ├── csvExport.js         # Exportación CSV, JSON y libro Excel (.xls multi-hoja)
 │   ├── formatters.js        # Formateo multi-moneda, fechas y umbrales de stock
 │   └── whatsapp.js          # Generación de mensajes/plantillas con emojis
 ├── App.jsx                  # Definición de rutas
@@ -199,7 +199,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
     }
 
-    // Personalización de marca (nombre, logo, recibos, WhatsApp, moneda)
+    // Marca blanca pública (solo nombre, eslogan, logo y color para la pantalla de Login)
+    match /settings/publicBranding {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Personalización privada y parámetros operativos (recibos, WhatsApp, moneda, refill)
     match /settings/{docId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
