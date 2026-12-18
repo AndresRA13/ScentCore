@@ -14,6 +14,9 @@ export default function LoginPage() {
   const { showAlert } = useConfirm();
   const brand = settings.brandName || 'ScentCore';
   const tagline = settings.brandTagline || 'Alta Perfumería Artesanal';
+  const isDefaultLogo = !settings.logoType || settings.logoType === 'default';
+  const customPillIcon =
+    settings.logoType === 'icon' && settings.logoIcon ? settings.logoIcon : 'fa-flask';
 
   const [view, setView] = useState('login'); // 'login' | 'register' | 'forgot'
   const [submitting, setSubmitting] = useState(false);
@@ -123,7 +126,7 @@ export default function LoginPage() {
             }}
           >
             <i
-              className="fa-solid fa-flask"
+              className={`fa-solid ${customPillIcon}`}
               style={{ color: 'var(--accent-brand)' }}
               aria-hidden="true"
             />{' '}
@@ -147,15 +150,21 @@ export default function LoginPage() {
       <main className="w-full lg:max-w-[500px] bg-white text-[#0a0a0a] flex flex-col justify-center px-5 py-8 sm:px-11 lg:border-l lg:border-gray-200 relative z-10 min-h-dvh">
         {/* Compact Brand Bar for Mobile & Tablet */}
         <div className="flex lg:hidden items-center justify-between mb-8 pb-4 border-b border-gray-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
-              <ScentCoreLogo size={24} variant="blue" />
-            </div>
-            <div>
-              <span className="text-lg font-extrabold tracking-tight text-[#0a0a0a] block leading-none">
+          <div className="flex items-center gap-3 min-w-0">
+            {isDefaultLogo ? (
+              <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center shrink-0">
+                <ScentCoreLogo size={24} variant="blue" />
+              </div>
+            ) : (
+              <ScentCoreLogo size={40} variant="blue" />
+            )}
+            <div className="min-w-0">
+              <span className="text-lg font-extrabold tracking-tight text-[#0a0a0a] block leading-none truncate">
                 {brand}
               </span>
-              <span className="text-[11px] font-semibold text-gray-600">{tagline}</span>
+              <span className="text-[11px] font-semibold text-gray-600 block truncate">
+                {tagline}
+              </span>
             </div>
           </div>
           {canInstallPWA && (
@@ -173,13 +182,16 @@ export default function LoginPage() {
         {view === 'login' && (
           <div className="animate-fadeIn w-full max-w-md mx-auto">
             <div className="mb-8 flex justify-between items-start gap-3">
-              <div>
-                <div
-                  className="w-[46px] h-[46px] rounded-xl flex items-center justify-center mb-4 text-white"
-                  style={{ backgroundColor: 'var(--accent-brand)' }}
-                >
-                  <i className="fa-solid fa-droplet text-xl" aria-hidden="true" />
-                </div>
+              <div className="min-w-0">
+                {isDefaultLogo ? (
+                  <div className="w-[48px] h-[48px] rounded-xl bg-[#0a0a0a] flex items-center justify-center mb-4 shadow-sm">
+                    <ScentCoreLogo size={28} variant="blue" />
+                  </div>
+                ) : (
+                  <div className="mb-4 inline-flex items-center justify-center">
+                    <ScentCoreLogo size={52} variant="blue" />
+                  </div>
+                )}
                 <h2 className="text-[28px] font-extrabold mb-1.5 text-[#0a0a0a]!">
                   Bienvenido de nuevo
                 </h2>
@@ -257,7 +269,8 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="accent-[#0066ff] w-4 h-4"
+                    className="w-4 h-4"
+                    style={{ accentColor: 'var(--accent-brand)' }}
                   />
                   Mantenerme conectado
                 </label>

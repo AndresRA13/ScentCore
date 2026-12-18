@@ -65,20 +65,27 @@ Construida con **React 19**, **Vite 8**, **Tailwind CSS v4**, **Chart.js** y sin
 - Apertura y cierre de turnos de caja con cálculo de arqueo esperado.
 - Registro y clasificación de gastos operativos con seguimiento desde el panel de administración.
 
-### 9. 🛡️ Administración, Equipo & Personalización de Marca (`/admin` — *Solo Admin*)
+### 9. 🛡️ Administración, Equipo, Marca & Respaldos (`/admin` — *Solo Admin*)
 - **Equipo & Permisos**: tabla y tarjetas móviles con selector de rol (`Todos`, `Admins`, `Vendedores`), búsqueda, cambio de rol (`admin` / `vendedor`) y exportación de ventas completas a CSV.
-- **Personalización & Marca (Marca Blanca)** con vista previa en vivo:
+- **Personalización & Marca (Marca Blanca)** con vista previa en vivo y **Login público**:
   - **Identidad visual**: nombre de la perfumería, eslogan, prefijo de comprobantes, color de acento (presets o selector libre) y 4 estilos de logotipo (**Original**, **Ícono**, **Iniciales** o **Subir imagen** PNG/JPG/WebP/SVG / URL con optimización automática).
+  - **Marca blanca antes de iniciar sesión (`settings/publicBranding`)**: expone únicamente nombre, eslogan, logotipo/ícono personalizado y color de acento para que el **Login** y el **Loader** reflejen tu perfumería desde el primer instante, manteniendo privados los demás parámetros comerciales.
   - **Tienda, recibos y etiquetas**: teléfono, dirección, NIT/RUT, Instagram/web, mensaje de agradecimiento, nota de pie/refill, tip de conservación y opción de notas olfativas en la etiqueta.
   - **WhatsApp & CRM**: interruptor global de emojis, notas olfativas, datos de tienda, tip de cuidado y texto base de seguimiento.
   - **País, moneda y laboratorio**: presets (`COP`, `MXN`, `CLP`, `PEN`, `ARS`, `USD`, `EUR`, `DOP`), indicativo de WhatsApp, decimales, días de maceración por defecto, `%` de descuento **Refill** y nombre de la concentración máxima.
+- **Respaldo & Datos** (`BackupPanel`):
+  - **Copia de Seguridad Completa (JSON)**: consulta directa a Firestore de las 8 colecciones (`rawMaterials`, `formulas`, `sales`, `clients`, `macerationBatches`, `stockMovements`, `cashSessions`, `expenses`) + configuración de marca, conservando todos los IDs.
+  - **Exportar Libro de Excel (`.xls`)**: genera un archivo SpreadsheetML multi-hoja con **8 pestañas separadas** listas para Microsoft Excel y Google Sheets.
+  - **Descarga CSV Individual**: botón rápido por módulo sin límite de registros en pantalla.
+  - **Restauración Selectiva desde JSON**: vista previa de archivo, selección de colecciones a recuperar y escritura por lotes (`writeBatch` con `merge: true`) por ID sin sobrescribir cuentas de `users`.
 
 ---
 
 ## 🎨 Interfaz, UX & Accesibilidad
 - **Diseño ejecutivo adaptable**: tema claro y oscuro persistentes con variables CSS nativas.
 - **Menú desplegable de perfil** (`ProfileDropdown`) desde el navbar (hacia abajo) y la barra lateral (hacia arriba) con cambio rápido de tema, acceso a administración y cierre de sesión con confirmación.
-- **Preloader & Loader temático de perfumería**: frasco de vidrio animado con esencia líquida ondulante y rocío desde el atomizador, adaptado al color de acento de la marca.
+- **Preloader & Loader temático de perfumería**: frasco de vidrio animado con esencia líquida ondulante y rocío desde el atomizador, adaptado al nombre y color de acento de la marca.
+- **Pantalla de Acceso Marca Blanca (`LoginPage`)**: muestra el logotipo o ícono personalizado configurado desde antes de iniciar sesión (tanto en el panel de escritorio como en el formulario y la cabecera móvil).
 - **Accesibilidad**: modales renderizados con portal (`AccessibleModal`), cierre con `Escape`, restauración de foco, enlace `skip-link`, `focus-visible` y soporte para `prefers-reduced-motion`.
 - **PWA Instalable**: `manifest.json`, iconos multi-resolución y `service-worker.js` con caché de assets estáticos sin interferir con Firestore.
 

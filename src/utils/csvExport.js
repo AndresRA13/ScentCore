@@ -23,9 +23,19 @@ export function downloadCSV(filename, headers, rows) {
   URL.revokeObjectURL(url);
 }
 
+function stripXmlControlChars(str) {
+  let out = '';
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (code >= 0x20 || code === 0x09 || code === 0x0a || code === 0x0d) {
+      out += str[i];
+    }
+  }
+  return out;
+}
+
 function escapeXml(val) {
-  return String(val ?? '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+  return stripXmlControlChars(String(val ?? ''))
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
